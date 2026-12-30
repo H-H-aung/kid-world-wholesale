@@ -132,6 +132,7 @@ class AppStore extends ChangeNotifier {
   List<Category> _categories;
   String _name = '', _email = '', _accessToken = '';
   int _sessionVersion = 0;
+  bool _isDemoSession = false;
   final Map<String, int> _cart = {};
   final Set<String> _wishlist = {};
   final List<SavedAddress> _addresses = [];
@@ -164,7 +165,8 @@ class AppStore extends ChangeNotifier {
 
   String get name => _name;
   String get email => _email;
-  bool get isSignedIn => _accessToken.isNotEmpty;
+  bool get isSignedIn => _isDemoSession || _accessToken.isNotEmpty;
+  bool get isDemoSession => _isDemoSession;
   int get sessionVersion => _sessionVersion;
   String get accessToken => _accessToken;
   List<Product> get catalog => List.unmodifiable(_catalog);
@@ -201,6 +203,7 @@ class AppStore extends ChangeNotifier {
     'name': _name,
     'email': _email,
     'accessToken': _accessToken,
+    'isDemoSession': _isDemoSession,
     'cart': Map<String, int>.from(_cart),
     'wishlist': _wishlist.toList(),
     'addresses': _addresses.map((a) => a.toJson()).toList(),
@@ -215,6 +218,7 @@ class AppStore extends ChangeNotifier {
     _name = j['name'] as String? ?? '';
     _email = j['email'] as String? ?? '';
     _accessToken = j['accessToken'] as String? ?? '';
+    _isDemoSession = j['isDemoSession'] as bool? ?? false;
     _cart.clear();
     for (final entry in Map<String, dynamic>.from(
       j['cart'] as Map? ?? {},
@@ -280,16 +284,25 @@ class AppStore extends ChangeNotifier {
     _name = name.trim();
     _email = email.trim();
     _accessToken = accessToken;
+    _isDemoSession = false;
+    _sessionVersion++;
+  });
+  Future<void> signInDemo() => _change(() {
+    _name = 'Demo User';
+    _email = 'demo@example.com';
+    _accessToken = '';
+    _isDemoSession = true;
     _sessionVersion++;
   });
   Future<void> signOut() => _change(() {
+    _isDemoSession = false;
     _name = '';
     _email = '';
     _accessToken = '';
     _sessionVersion++;
   });
   Future<void> refreshProfile() async {
-    if (!isSignedIn) return;
+    if (!isSignedIn || isDemoSession) return;
     try {
       final response = await ShopApi(accessToken: _accessToken).me();
       if (response is! Map) return;
@@ -376,7 +389,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> refreshOrders() async {
-    if (!isSignedIn) return;
+    if (!isSignedIn || isDemoSession) return;
     try {
       final response = await ShopApi(
         accessToken: _accessToken,
@@ -477,6 +490,7 @@ class AppStore extends ChangeNotifier {
     _defaultAddressId = id;
   });
   Future<SavedOrder> checkout() async {
+    if (isDemoSession) throw StateError('Checkout is unavailable in demo mode');
     if (!isSignedIn) throw StateError('Sign in is required');
     if (_cart.isEmpty) throw StateError('Your cart is empty');
     final address = defaultAddress;

@@ -4,6 +4,7 @@ import 'package:kids_wholesale/constants/colors.dart';
 import 'package:kids_wholesale/data/app_store.dart';
 import 'package:kids_wholesale/screens/splash_screen.dart';
 import 'package:kids_wholesale/screens/main_shell.dart';
+import 'package:kids_wholesale/screens/auth_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -93,7 +94,9 @@ class KidsMartApp extends StatelessWidget {
             ),
             home: appStore.sessionVersion == 0
                 ? const SplashScreen()
-                : const MainShell(),
+                : appStore.isSignedIn
+                ? const MainShell()
+                : const AuthScreen(isEntryPoint: true),
           ),
         ),
       ),

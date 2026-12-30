@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kids_wholesale/data/app_store.dart';
 import 'package:kids_wholesale/utils/auth_gate.dart';
+import 'package:kids_wholesale/utils/money.dart';
 import 'package:kids_wholesale/widgets/added_to_cart_sheet.dart';
 import 'package:kids_wholesale/api/api_config.dart';
 import 'package:kids_wholesale/constants/colors.dart';
@@ -128,39 +129,56 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: blue.withValues(alpha: .14)),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'QTY',
-                      style: TextStyle(color: ink, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: 'Decrease quantity',
-                    onPressed: !_saving && _quantity > 1
-                        ? () => setState(() => _quantity--)
-                        : null,
-                    icon: const Icon(Icons.remove_rounded),
-                  ),
-                  SizedBox(
-                    width: 42,
-                    child: Text(
-                      '$_quantity',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: ink,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'QTY',
+                          style: TextStyle(
+                            color: ink,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
-                    ),
+                      IconButton.filledTonal(
+                        tooltip: 'Decrease quantity',
+                        onPressed: !_saving && _quantity > 1
+                            ? () => setState(() => _quantity--)
+                            : null,
+                        icon: const Icon(Icons.remove_rounded),
+                      ),
+                      SizedBox(
+                        width: 42,
+                        child: Text(
+                          '$_quantity',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Increase quantity',
+                        onPressed: !_saving && _quantity < 99
+                            ? () => setState(() => _quantity++)
+                            : null,
+                        icon: const Icon(Icons.add_rounded),
+                      ),
+                    ],
                   ),
-                  IconButton.filledTonal(
-                    tooltip: 'Increase quantity',
-                    onPressed: !_saving && _quantity < 99
-                        ? () => setState(() => _quantity++)
-                        : null,
-                    icon: const Icon(Icons.add_rounded),
+                  const Divider(height: 20),
+                  Text(
+                    'Total: ${formatMmk(product.price * _quantity)}',
+                    style: const TextStyle(
+                      color: blue,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ],
               ),

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:kids_wholesale/api/shop_api.dart';
 import 'package:kids_wholesale/constants/colors.dart';
-import 'package:kids_wholesale/screens/main_shell.dart';
+import 'package:kids_wholesale/screens/auth_screen.dart';
 import 'package:kids_wholesale/widgets/brand_logo.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const MainShell(),
+          builder: (context) => const AuthScreen(isEntryPoint: true),
         ),
       );
     });

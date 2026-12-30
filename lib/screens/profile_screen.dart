@@ -10,6 +10,14 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _changeName(BuildContext context, AppStore store) async {
+    if (store.isDemoSession) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account changes are unavailable in demo mode.'),
+        ),
+      );
+      return;
+    }
     final controller = TextEditingController(text: store.name);
     final name = await showDialog<String>(
       context: context,
@@ -304,6 +312,14 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _changePassword(BuildContext context, AppStore store) async {
+    if (store.isDemoSession) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account changes are unavailable in demo mode.'),
+        ),
+      );
+      return;
+    }
     final formKey = GlobalKey<FormState>();
     final current = TextEditingController();
     final next = TextEditingController();
